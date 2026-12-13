@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="logo.svg" alt="Resume Lens logo" width="96" height="96" />
+<img src="docs/logo.svg" alt="Resume Lens logo" width="96" height="96" />
 
 # Resume Lens
 
@@ -11,8 +11,11 @@ Resume Lens is a privacy-first web application that reviews uploaded documents a
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Platform](https://img.shields.io/badge/platform-Web%20%7C%20Vercel-brightgreen)
 ![Build](https://img.shields.io/badge/build-Vite-646cff?logo=vite&logoColor=white)
+[![Live demo](https://img.shields.io/badge/Live%20demo-Resume%20Lens-ff6b6b?logo=vercel&logoColor=white)](https://resume-evolve.vercel.app/)
 [![Problems overcome](https://img.shields.io/badge/Problems%20overcome-read%20the%20log-8b5cf6)](problems%20and%20updates/problems.md)
 [![Updates](https://img.shields.io/badge/Updates-changelog-6c63ff)](problems%20and%20updates/updates.md)
+
+[Open the live Resume Lens app →](https://resume-evolve.vercel.app/)
 
 </div>
 
@@ -20,6 +23,7 @@ Resume Lens is a privacy-first web application that reviews uploaded documents a
 
 | Need | Go to |
 |---|---|
+| Try the live app | [Resume Lens on Vercel](https://resume-evolve.vercel.app/) |
 | Run the app | [Run locally](#run-locally) |
 | Understand the workflow | [How to use it](#how-to-use-it) |
 | Review the UI | [UI preview](#ui-preview) |
@@ -51,7 +55,7 @@ Resume Lens supports a practical review loop:
 
 ## UI preview
 
-![Resume Lens interface preview](ui-overview.svg)
+![Resume Lens interface preview](docs/screenshots/ui-overview.svg)
 
 The interface is intentionally split into two clear steps: add the document, then inspect the review. The uploaded source remains visible in the input area so the user can compare the feedback with the original content.
 
@@ -118,8 +122,9 @@ resume-evolve/
 ├── src/components/ui/marketing-feature-bento.tsx  # Resume Lens UI and analysis logic
 ├── src/index.css                                  # Theme and layout styles
 ├── src/main.tsx                                   # React entry point
-├── logo.svg                                       # Project mark
-├── ui-overview.svg                                # README UI preview
+├── docs/
+│   ├── logo.svg                                   # Project mark
+│   └── screenshots/ui-overview.svg                # README UI preview
 ├── problems and updates/
 │   ├── problems.md                                # Verified problems overcome
 │   └── updates.md                                 # Verified change history
