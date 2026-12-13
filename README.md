@@ -8,14 +8,16 @@
 
 Resume Lens is a privacy-first web application that reviews uploaded documents and pasted text for structure, evidence, skills, contact details, links, and clarity. It gives practical feedback and creates a fact-safe prompt for an AI editor.
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Platform](https://img.shields.io/badge/platform-Web%20%7C%20Vercel-brightgreen)
 ![Build](https://img.shields.io/badge/build-Vite-646cff?logo=vite&logoColor=white)
-[![Live demo](https://img.shields.io/badge/Live%20demo-Resume%20Lens-ff6b6b?logo=vercel&logoColor=white)](https://resume-evolve.vercel.app/)
-[![Problems overcome](https://img.shields.io/badge/Problems%20overcome-read%20the%20log-8b5cf6)](problems%20and%20updates/problems.md)
-[![Updates](https://img.shields.io/badge/Updates-changelog-6c63ff)](problems%20and%20updates/updates.md)
+![Live demo](https://img.shields.io/badge/Live%20demo-Resume%20Lens-ff6b6b?logo=vercel&logoColor=white)
+![Problems overcome](https://img.shields.io/badge/Problems%20overcome-read%20the%20log-8b5cf6)
+![Updates](https://img.shields.io/badge/Updates-changelog-6c63ff)
 
 [Open the live Resume Lens app →](https://resume-evolve.vercel.app/)
+
+[View the GitHub repository →](https://github.com/chetanvenugopala/resume-evolve)
 
 </div>
 
@@ -24,6 +26,7 @@ Resume Lens is a privacy-first web application that reviews uploaded documents a
 | Need | Go to |
 |---|---|
 | Try the live app | [Resume Lens on Vercel](https://resume-evolve.vercel.app/) |
+| View the source | [GitHub repository](https://github.com/chetanvenugopala/resume-evolve) |
 | Run the app | [Run locally](#run-locally) |
 | Understand the workflow | [How to use it](#how-to-use-it) |
 | Review the UI | [UI preview](#ui-preview) |
