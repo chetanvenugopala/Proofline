@@ -62,6 +62,90 @@ Resume Lens supports a practical review loop:
 
 The interface is intentionally split into two clear steps: add the document, then inspect the review. The uploaded source remains visible in the input area so the user can compare the feedback with the original content.
 
+## How it works
+
+### Browser-only architecture
+
+```mermaid
+flowchart LR
+    subgraph Browser["Browser only — no backend"]
+        UI["React UI<br/>marketing-feature-bento.tsx"]
+        READ["readFile()<br/>TXT / MD / HTML / PDF"]
+        PDFJS["PDF.js + bundled worker<br/>text items + link annotations"]
+        ANALYZE["analyze()<br/>heuristic checks + score"]
+        PROMPT["AI editor prompt builder"]
+    end
+    subgraph Build["Build tooling"]
+        VITE["Vite"]
+        TW["Tailwind CSS"]
+        TS["TypeScript strict<br/>tsc --noEmit"]
+    end
+    USER(["Student / job seeker"]) --> UI
+    UI --> READ
+    READ --> PDFJS
+    READ --> ANALYZE
+    PDFJS --> ANALYZE
+    ANALYZE --> UI
+    ANALYZE --> PROMPT
+    PROMPT --> UI
+    VITE -. bundles .-> UI
+    TW -. styles .-> UI
+    TS -. type-checks .-> UI
+```
+
+### Review flow
+
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant UI as Resume Lens UI
+    participant R as readFile
+    participant A as analyze
+    U->>UI: Drop a file or paste text
+    alt File uploaded
+        UI->>R: Read file
+        R-->>UI: Extracted text and embedded links
+    else Pasted text
+        UI->>UI: Use textarea content
+    end
+    UI->>UI: Validate and clean input
+    UI->>A: Run analysis
+    A-->>UI: Score, strengths, gaps, next steps, prompt
+    UI-->>U: Render review panel
+    U->>UI: Click Copy prompt
+    UI-->>U: Prompt copied to clipboard
+```
+
+### PDF extraction
+
+```mermaid
+flowchart TD
+    F["PDF file"] --> D["getDocument on ArrayBuffer"]
+    D --> L{"For each page"}
+    L --> T["getTextContent"]
+    T --> G["Group text items into lines<br/>by Y position"]
+    G --> S["Sort lines top to bottom"]
+    L --> AN["getAnnotations"]
+    AN --> LK["Collect embedded Link URLs"]
+    S --> J["Join pages with blank lines"]
+    LK --> E["Append embedded-links block"]
+    J --> OUT["Plain text for analysis"]
+    E --> OUT
+```
+
+### Deployment and privacy
+
+```mermaid
+flowchart LR
+    Push["git push"] --> GH["GitHub"]
+    GH --> Vercel["Vercel<br/>auto-deploy"]
+    Vercel --> Build["npm install → tsc --noEmit → vite build"]
+    Build --> CDN["Vercel CDN<br/>static hosting"]
+    CDN --> Live(["resume-evolve.vercel.app"])
+```
+
+Uploaded files, extracted text, review results, and generated prompts stay in the browser session. There are no server uploads, accounts, databases, or analytics in this project. Data leaves the browser only if the user manually copies the prompt into another AI editor.
+
 ## How to use it
 
 1. Open the app.
