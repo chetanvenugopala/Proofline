@@ -1,38 +1,109 @@
-# Resume Lens — Portfolio & Resume Reviewer
+<div align="center">
 
-> A private, browser-based review tool for portfolios, CVs, and resumes.
+<img src="logo.svg" alt="Resume Lens logo" width="96" height="96" />
 
-## What It Does
+# Resume Lens
 
-Resume Lens lets someone upload a document or paste their text, then gives a fast first-pass review. It checks whether the work communicates a clear profile, experience or projects, measurable outcomes, skills, contact details, and education. The result separates strengths, gaps, and practical next improvements.
+**Understand what your resume, CV, or portfolio is really communicating.**
+
+Resume Lens is a privacy-first web application that reviews uploaded documents and pasted text for structure, evidence, skills, contact details, links, and clarity. It gives practical feedback and creates a fact-safe prompt for an AI editor.
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Platform](https://img.shields.io/badge/platform-Web%20%7C%20Vercel-brightgreen)
+![Build](https://img.shields.io/badge/build-Vite-646cff?logo=vite&logoColor=white)
+[![Problems overcome](https://img.shields.io/badge/Problems%20overcome-read%20the%20log-8b5cf6)](problems%20and%20updates/problems.md)
+[![Updates](https://img.shields.io/badge/Updates-changelog-6c63ff)](problems%20and%20updates/updates.md)
+
+</div>
+
+## Start here
+
+| Need | Go to |
+|---|---|
+| Run the app | [Run locally](#run-locally) |
+| Understand the workflow | [How to use it](#how-to-use-it) |
+| Review the UI | [UI preview](#ui-preview) |
+| See known limitations | [Reliability and limits](#reliability-and-limits) |
+| Understand changes | [Problems overcome](problems%20and%20updates/problems.md) |
+| See the changelog | [Updates](problems%20and%20updates/updates.md) |
+| Read the license | [MIT License](LICENSE) |
+
+## What it does
+
+Resume Lens supports a practical review loop:
+
+1. Add a PDF, TXT, Markdown, or HTML file, or paste the document text.
+2. Extract the readable content and the links that are actually embedded in a PDF.
+3. Review six signals: headline, experience/projects, evidence, skills, contact details, and education.
+4. Get strengths, gaps, next improvements, word count, detected signals, and embedded-link count.
+5. Copy a structured AI editing prompt that preserves facts and asks questions instead of inventing achievements.
 
 ## Features
 
-- Drag-and-drop or browse for PDF, TXT, Markdown, or HTML files
-- Paste text directly for quick review
-- Heuristic score with word count, detected signals, and links
-- Strengths: sections and signals that are already present
-- Gaps: important information that appears to be missing
-- Next improvements: actionable suggestions about evidence, structure, and links
-- Copy-ready AI editor prompt that asks for improvements without inventing achievements
-- Local browser session: uploaded text is not sent to a server
-- Empty-input validation and readable error states
+- PDF.js page-by-page text extraction
+- Embedded PDF annotation-link extraction
+- Paste handling that preserves headings, bullets, line breaks, and encoded spaces
+- Strengths and gaps with actionable next steps
+- Fact-safe AI editor prompt
+- Empty-input and unsupported-file validation
+- Browser-session processing with no application server
+- Responsive Vercel-ready React interface
 
-## Getting Started
+## UI preview
+
+![Resume Lens interface preview](ui-overview.svg)
+
+The interface is intentionally split into two clear steps: add the document, then inspect the review. The uploaded source remains visible in the input area so the user can compare the feedback with the original content.
+
+## How to use it
+
+1. Open the app.
+2. Drop a PDF or paste the resume text into the input area.
+3. Select **Review my work**.
+4. Read **What is working**, **What needs attention**, and **Next improvements**.
+5. Copy the AI editor prompt only after checking that the source document is correct.
+
+## Reliability and limits
+
+| Input | Behavior |
+|---|---|
+| Text-based PDF | PDF.js extracts text items page by page and reads the PDF's embedded link annotations |
+| TXT / Markdown / HTML | Text is normalized while preserving meaningful line breaks and headings |
+| Scanned or image-only PDF | Requires OCR; the app does not pretend an image has selectable text |
+| DOCX | Not currently supported; add a parser before treating DOCX feedback as reliable |
+
+The score is a first-pass heuristic, not an ATS guarantee, hiring decision, or claim that a resume is “good” in an absolute sense. Always verify extracted text and links before acting on feedback.
+
+## How the review works
+
+The analyzer checks for six signals:
+
+| Signal | Examples |
+|---|---|
+| Clear headline | Summary, profile, developer, student, objective |
+| Projects or experience | Experience, projects, freelance, employment |
+| Evidence and outcomes | Built, improved, users, percentages, impact |
+| Skills | Skills, languages, technologies, React, Python, JavaScript |
+| Contact details | Email, phone, LinkedIn, GitHub, contact |
+| Education | Education, university, college, degree |
+
+The score rewards detected structure, measurable evidence, and enough context. It is deliberately bounded so a heuristic cannot present itself as a perfect evaluation.
+
+## Run locally
 
 ### Prerequisites
 
 - Node.js 18 or later
 - npm
 
-### Install and run
+### Install and start
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite, usually `http://localhost:5173`.
+Open the Vite URL, usually `http://localhost:5173`.
 
 ### Production build
 
@@ -40,69 +111,54 @@ Open the local URL printed by Vite, usually `http://localhost:5173`.
 npm run build
 ```
 
-## Supported Files
-
-| File | Support |
-|---|---|
-| PDF | PDF.js reads text items page by page and reads embedded link annotations exactly from the PDF |
-| TXT | Full support |
-| Markdown | Full support as text |
-| HTML | Full support as text |
-
-Scanned/image-only PDFs still need OCR; this app does not pretend that a visual image has selectable text. DOCX files need a server-side parser and are intentionally called out instead of silently producing an unreliable review.
-
-## AI Improvement Prompt
-
-After reviewing a document, Resume Lens generates a copy-ready prompt for ChatGPT, Claude, or another AI editor. It includes the detected gaps and instructs the model to preserve real facts, avoid invented achievements, use action → tool → outcome bullets, and return questions for missing information. The prompt can be copied with one click.
-
-## How the Score Works
-
-The score is a lightweight first-pass signal, not an ATS guarantee or hiring decision. It checks six areas: headline/profile, experience/projects, evidence/outcomes, skills, contact details, and education. It adds points for measurable evidence and enough context, then caps the result at 98 so the tool does not pretend a heuristic is a perfect evaluation.
-
-## Project Structure
+## Project structure
 
 ```
-bento/
-├── src/components/ui/marketing-feature-bento.tsx  # Reviewer UI and analysis logic
+resume-evolve/
+├── src/components/ui/marketing-feature-bento.tsx  # Resume Lens UI and analysis logic
 ├── src/index.css                                  # Theme and layout styles
 ├── src/main.tsx                                   # React entry point
+├── logo.svg                                       # Project mark
+├── ui-overview.svg                                # README UI preview
+├── problems and updates/
+│   ├── problems.md                                # Verified problems overcome
+│   └── updates.md                                 # Verified change history
+├── LICENSE                                        # MIT License
 ├── package.json
 └── README.md
 ```
 
-## Tech Stack
+## Tech stack
 
 | Technology | Purpose |
 |---|---|
 | React | UI state, upload flow, and result rendering |
 | TypeScript | Typed analysis results and file handling |
 | Tailwind CSS | Responsive interface styling |
+| PDF.js | Text and embedded annotation-link extraction |
 | Vite | Local development and production bundling |
+| Vercel | Deployment target |
 
-## Project Status
+## Project status
 
 | Item | Status |
 |---|---|
 | Portfolio/CV/resume paste review | ✅ Done |
-| PDF/TXT/Markdown/HTML upload flow | ✅ Done |
+| Text-based PDF upload and embedded-link extraction | ✅ Done |
+| TXT/Markdown/HTML upload | ✅ Done |
 | Strengths, gaps, and next steps | ✅ Done |
-| Server-side OCR and DOCX parsing | 🔲 Future scope |
+| AI editor prompt | ✅ Done |
+| OCR for scanned PDFs | 🔲 Future scope |
+| DOCX parsing | 🔲 Future scope |
 
-## Future Scope
+## Future scope
 
 - Add OCR for scanned PDFs
-- Add DOCX parsing with a server-side conversion step
-- Add job-description comparison and role-specific feedback
+- Add DOCX parsing
+- Add job-description comparison
 - Add exportable review reports
+- Add automated browser and PDF fixture tests
 
 ## License
 
-This project is for learning and portfolio purposes.
-
-<div align="center">
-
-### More from Chetan
-
-[Visit my portfolio →](https://portfolio-beta-gilt-29.vercel.app)
-
-</div>
+Resume Lens is released under the [MIT License](LICENSE).
