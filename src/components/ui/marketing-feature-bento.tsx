@@ -1,4 +1,8 @@
 import { ChangeEvent, DragEvent, useMemo, useState } from "react";
+import { GlobalWorkerOptions, getDocument } from "pdfjs-dist";
+import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
+
+GlobalWorkerOptions.workerSrc = pdfWorker;
 
 export const MARKETING_BENTO_SAMPLE = {};
 
@@ -8,13 +12,25 @@ const checks = [
   { label: "Projects or experience", terms: ["experience", "projects", "project", "work", "employment", "freelance"] },
   { label: "Evidence and outcomes", terms: ["built", "improved", "increased", "reduced", "%", "users", "impact"] },
   { label: "Skills", terms: ["skills", "languages", "technologies", "javascript", "python", "react", "typescript", "java"] },
-  { label: "Contact details", terms: ["email", "linkedin", "github", "contact"] },
+  { label: "Contact details", terms: ["email", "linkedin", "github", "contact", "@"] },
   { label: "Education", terms: ["education", "university", "college", "degree"] },
 ];
 
+function cleanResumeText(raw: string) {
+  return raw
+    .replace(/&#x20;|&#32;|&nbsp;/gi, " ")
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)))
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/\r\n?/g, "\n")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 function analyze(raw: string, targetRole: string): Review {
-  const text = raw.replace(/\s+/g, " ").trim();
-  const lower = text.toLowerCase().replace(/[^a-z0-9+#.%]+/g, " ");
+  const text = cleanResumeText(raw);
+  const lower = text.toLowerCase().replace(/[^a-z0-9+#.%@]+/g, " ");
   const words = text ? text.split(/\s+/).length : 0;
   const sections = checks.filter((c) => c.terms.some((term) => lower.includes(term))).length;
   const strengths = checks.filter((c) => c.terms.some((term) => lower.includes(term))).map((c) => c.label);
@@ -22,40 +38,38 @@ function analyze(raw: string, targetRole: string): Review {
   const next: string[] = [];
   if (!/[0-9%]/.test(text)) next.push("Add measurable outcomes: scale, time saved, users, revenue, or percentage change.");
   if (words < 180) next.push("Add enough context to show your role, decisions, and results; this looks very brief.");
-  if (!/https?:\/\//i.test(text) && !lower.includes("linkedin") && !lower.includes("github")) next.push("Add one relevant portfolio, GitHub, LinkedIn, or live-demo link.");
+  const linkCount = (text.match(/(?:https?:\/\/|www\.|github\.com|linkedin\.com|vercel\.app)/gi) || []).length;
+  if (!linkCount && !lower.includes("linkedin") && !lower.includes("github")) next.push("Add one relevant portfolio, GitHub, LinkedIn, or live-demo link.");
   if (sections < 4) next.push("Use clear sections so a recruiter can scan the document in seconds.");
   if (!next.length) next.push("Tighten each bullet around action → tool → outcome, then ask a peer to proofread it.");
   const score = Math.min(98, Math.max(25, Math.round((sections / checks.length) * 75 + (/[0-9%]/.test(text) ? 15 : 0) + (words > 180 ? 10 : 0))));
-  const prompt = `You are a senior ${targetRole || "software engineering"} recruiter and resume editor. Rewrite my resume for ${targetRole || "the target role I will provide"}. Use only facts already present—do not invent metrics, employers, tools, dates, titles, or responsibilities. Preserve all real projects and links.\n\nDetected strengths: ${strengths.join(", ") || "none confidently detected"}.\nDetected gaps to fix: ${gaps.join(", ") || "none"}.\n\nReturn exactly:\n1. A complete revised resume in plain text, with clear ATS-friendly headings.\n2. Three stronger bullet alternatives for the weakest project or experience bullets, using action + technology + outcome only where supported.\n3. A short change log.\n4. A list of questions for facts I must supply before claiming an outcome.\n\nSOURCE DOCUMENT:\n${text}`;
-  return { score, strengths, gaps, next, prompt, stats: { words, sections, links: (text.match(/https?:\/\//gi) || []).length } };
+  const prompt = `You are a senior ${targetRole || "software engineering"} recruiter and resume editor. Rewrite my resume for ${targetRole || "a suitable software role"}. Use only facts already present—do not invent metrics, employers, tools, dates, titles, or responsibilities. Preserve every real project, certification, technology, and link. Keep the original section structure but improve clarity, grammar, ordering, and bullet strength.\n\nDetected strengths: ${strengths.join(", ") || "none confidently detected"}.\nDetected gaps to fix: ${gaps.join(", ") || "none"}.\n\nReturn exactly:\n1. A complete revised resume in plain text with headings: SUMMARY, EDUCATION, EXPERIENCE, PROJECTS, SKILLS, CERTIFICATIONS, and INTERESTS when present.\n2. Three stronger bullet alternatives for the weakest project or experience bullets, using action + technology + outcome only where supported.\n3. A short change log.\n4. Questions for facts I must supply before claiming an outcome.\n\nSOURCE DOCUMENT (preserve all facts and links):\n${text}`;
+  return { score, strengths, gaps, next, prompt, stats: { words, sections, links: linkCount } };
 }
 
 async function readFile(file: File) {
   if (file.type === "text/plain" || /\.(txt|md|markdown|html?)$/i.test(file.name)) return file.text();
   if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const raw = new TextDecoder("latin1").decode(bytes);
-    const uriText = [...raw.matchAll(/\/URI\s*\(([^)]+)\)/g)].map((m) => m[1]).join(" ");
-    // Decode the common ASCII85 + Flate content stream emitted by ReportLab and similar PDF tools.
-    const stream = raw.match(/stream\r?\n([\s\S]*?)\r?\nendstream/);
-    if (stream && "DecompressionStream" in window) {
-      try {
-        const ascii = stream[1].replace(/\s/g, "").replace(/~>/, "");
-        const out: number[] = [];
-        for (let i = 0; i < ascii.length;) {
-          if (ascii[i] === "z") { out.push(0, 0, 0, 0); i++; continue; }
-          const chunk = ascii.slice(i, i + 5).padEnd(5, "u"); let value = 0;
-          for (const char of chunk) value = value * 85 + char.charCodeAt(0) - 33;
-          out.push((value >>> 24) & 255, (value >>> 16) & 255, (value >>> 8) & 255, value & 255); i += 5;
+    const pdf = await getDocument({ data: await file.arrayBuffer() }).promise;
+    const pages: string[] = [];
+    const links = new Set<string>();
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+      const page = await pdf.getPage(pageNumber);
+      const content = await page.getTextContent();
+      const lines: { y: number; text: string }[] = [];
+      for (const item of content.items) {
+        if ("str" in item && item.str.trim()) {
+          const y = Math.round(item.transform[5]);
+          const line = lines.find((candidate) => Math.abs(candidate.y - y) < 3);
+          if (line) line.text += ` ${item.str}`; else lines.push({ y, text: item.str });
         }
-        const inflated = await new Response(new Blob([new Uint8Array(out)]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer();
-        const decoded = new TextDecoder("latin1").decode(inflated);
-        const pieces = [...decoded.matchAll(/\(([^)]*)\)\s*T[Jj]/g)].map((m) => m[1].replace(/\\([\\()])/g, "$1").replace(/\\[rn]/g, " "));
-        if (pieces.length) return `${pieces.join(" ")} ${uriText}`;
-      } catch { /* fall through to a best-effort uncompressed extraction */ }
+      }
+      pages.push(lines.sort((a, b) => b.y - a.y).map((line) => line.text).join("\n"));
+      const annotations = await page.getAnnotations();
+      annotations.forEach((annotation) => { if (annotation.subtype === "Link" && annotation.url) links.add(annotation.url); });
     }
-    const matches = [...raw.matchAll(/\(([^)]{2,})\)/g)].map((m) => m[1].replace(/\\[rn]/g, " "));
-    return `${matches.join(" ")} ${uriText}`;
+    const embeddedLinks = links.size ? `\n\nEMBEDDED LINKS:\n${[...links].join("\n")}` : "";
+    return `${pages.join("\n\n")} ${embeddedLinks}`;
   }
   throw new Error("This version reads PDF, TXT, Markdown, and HTML files. Paste DOCX text below for now.");
 }

@@ -44,12 +44,12 @@ npm run build
 
 | File | Support |
 |---|---|
-| PDF | Client-side extraction for common text-based PDFs, including clickable-link metadata |
+| PDF | PDF.js reads text items page by page and reads embedded link annotations exactly from the PDF |
 | TXT | Full support |
 | Markdown | Full support as text |
 | HTML | Full support as text |
 
-Scanned/image-only PDFs and DOCX files need OCR or a server-side parser and are intentionally called out instead of silently producing an unreliable review.
+Scanned/image-only PDFs still need OCR; this app does not pretend that a visual image has selectable text. DOCX files need a server-side parser and are intentionally called out instead of silently producing an unreliable review.
 
 ## AI Improvement Prompt
 
