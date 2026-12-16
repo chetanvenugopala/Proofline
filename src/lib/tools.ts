@@ -48,3 +48,21 @@ export function matchJobDescription(resume: string, job: string): JobMatch {
   const score = detected.length ? Math.round((matched.length / detected.length) * 100) : 0;
   return { score, matched, missing, detected };
 }
+
+export function compareResumeVersions(previous: string, current: string) {
+  const oldWords = new Set(previous.toLowerCase().split(/\s+/).filter(Boolean));
+  const newWords = new Set(current.toLowerCase().split(/\s+/).filter(Boolean));
+  return { added: [...newWords].filter((word) => !oldWords.has(word)), removed: [...oldWords].filter((word) => !newWords.has(word)), previousWords: oldWords.size, currentWords: newWords.size };
+}
+
+export async function askGemini(prompt: string, ownKey?: string) {
+  if (ownKey?.trim()) {
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(ownKey.trim())}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) });
+    if (!response.ok) throw new Error("Gemini rejected the supplied key or request.");
+    const data = await response.json() as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+    return data.candidates?.[0]?.content?.parts?.map((part) => part.text || "").join("") || "No response returned.";
+  }
+  const response = await fetch("/api/gemini", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt }) });
+  if (!response.ok) throw new Error("The server-side Gemini feature is not configured yet.");
+  const data = await response.json() as { text?: string }; return data.text || "No response returned.";
+}
