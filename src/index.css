@@ -32,3 +32,11 @@
 }
 
 body { margin: 0; background: var(--bjork-bg); }
+
+@media print {
+  body { background: white; }
+  body > * { display: none; }
+  .cv-preview { display: block !important; width: 100%; box-shadow: none !important; }
+  .cv-section { break-inside: avoid; page-break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+}

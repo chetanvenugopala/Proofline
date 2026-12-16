@@ -2,6 +2,7 @@ import { ChangeEvent, DragEvent, useMemo, useState } from "react";
 import { GlobalWorkerOptions, getDocument } from "pdfjs-dist";
 import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { BouncyCardsFeatures } from "@/components/ui/bounce-card-features";
+import { CvStudio } from "@/components/ui/cv-studio";
 
 GlobalWorkerOptions.workerSrc = pdfWorker;
 
@@ -85,7 +86,7 @@ export function ResumeAnalyzer({ onBack }: { onBack?: () => void }) {
   const [review, setReview] = useState<Review | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const run = (value = text) => { setError(""); if (!value.trim()) { setError("Add a file or paste your portfolio, CV, or resume text first."); return; } setReview(analyze(value, targetRole)); };
+  const run = (value = text) => { setError(""); if (!value.trim()) { setError("Add a file or paste your portfolio, CV, or resume text first."); return; } localStorage.setItem("resume-lens-analyzer-text", value); setReview(analyze(value, targetRole)); };
   const upload = async (file?: File) => { if (!file) return; setBusy(true); setError(""); try { const value = await readFile(file); setText(value); setFileName(file.name); run(value); } catch (e) { setError(e instanceof Error ? e.message : "Could not read that file."); } finally { setBusy(false); } };
   const onDrop = (event: DragEvent<HTMLLabelElement>) => { event.preventDefault(); void upload(event.dataTransfer.files[0]); };
   const report = useMemo(() => review, [review]);
@@ -100,5 +101,8 @@ export function ResumeAnalyzer({ onBack }: { onBack?: () => void }) {
 
 export default function MarketingFeatureBento() {
   const [showAnalyzer, setShowAnalyzer] = useState(false);
-  return showAnalyzer ? <ResumeAnalyzer onBack={() => setShowAnalyzer(false)} /> : <><BouncyCardsFeatures onAnalyze={() => setShowAnalyzer(true)} /><p className="mx-auto max-w-7xl px-4 pb-8 text-center text-xs text-slate-500">Your text stays in this browser session. More tools are on the way.</p></>;
+  const [showStudio, setShowStudio] = useState(false);
+  const [studioText, setStudioText] = useState(() => localStorage.getItem("resume-lens-analyzer-text") || "");
+  if (showStudio) return <CvStudio initialText={studioText} onBack={() => setShowStudio(false)} />;
+  return showAnalyzer ? <ResumeAnalyzer onBack={() => setShowAnalyzer(false)} /> : <><BouncyCardsFeatures onAnalyze={() => setShowAnalyzer(true)} onStudio={() => { setStudioText(localStorage.getItem("resume-lens-analyzer-text") || ""); setShowStudio(true); }} /><p className="mx-auto max-w-7xl px-4 pb-8 text-center text-xs text-slate-500">Your text stays in this browser session. More tools are on the way.</p></>;
 }
