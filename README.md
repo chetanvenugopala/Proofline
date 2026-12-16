@@ -15,7 +15,7 @@ Resume Lens is a privacy-first web application that reviews uploaded documents a
 ![Problems overcome](https://img.shields.io/badge/Problems%20overcome-read%20the%20log-8b5cf6)
 ![Updates](https://img.shields.io/badge/Updates-changelog-6c63ff)
 
-[Open the live Resume Lens app →](https://resume-evolve.vercel.app/)
+[Open the live Proofline app →](https://tryproofline.vercel.app/)
 
 [View the GitHub repository →](https://github.com/chetanvenugopala/resume-evolve)
 
@@ -25,7 +25,7 @@ Resume Lens is a privacy-first web application that reviews uploaded documents a
 
 | Need | Go to |
 |---|---|
-| Try the live app | [Resume Lens on Vercel](https://resume-evolve.vercel.app/) |
+| Try the live app | [Proofline on Vercel](https://tryproofline.vercel.app/) |
 | View the source | [GitHub repository](https://github.com/chetanvenugopala/resume-evolve) |
 | Run the app | [Run locally](#run-locally) |
 | Understand the workflow | [How to use it](#how-to-use-it) |
@@ -141,7 +141,7 @@ flowchart LR
     GH --> Vercel["Vercel<br/>auto-deploy"]
     Vercel --> Build["npm install → tsc --noEmit → vite build"]
     Build --> CDN["Vercel CDN<br/>static hosting"]
-    CDN --> Live(["resume-evolve.vercel.app"])
+    CDN --> Live(["tryproofline.vercel.app"])
 ```
 
 Uploaded files, extracted text, review results, and generated prompts stay in the browser session. There are no server uploads, accounts, databases, or analytics in this project. Data leaves the browser only if the user manually copies the prompt into another AI editor.

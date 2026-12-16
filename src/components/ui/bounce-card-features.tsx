@@ -38,7 +38,7 @@ export function BouncyCardsFeatures({ onAnalyze, onStudio }: { onAnalyze: () => 
   return (
     <section className="mx-auto max-w-7xl px-4 py-10 text-slate-900 dark:text-slate-100 md:py-16">
       <div className="mb-8 flex flex-col items-start justify-between gap-5 md:flex-row md:items-end md:px-8">
-        <div><p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-orange-500">Resume Lens · private browser review</p><h1 className="max-w-3xl text-4xl font-bold leading-tight tracking-tight md:text-6xl">Build a better resume <span className="text-slate-400 dark:text-slate-500">with Resume Lens</span></h1></div>
+        <div><p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-orange-500">Proofline · private browser review</p><h1 className="max-w-3xl text-4xl font-bold leading-tight tracking-tight md:text-6xl">Build a better resume <span className="text-slate-400 dark:text-slate-500">with Proofline</span></h1></div>
         <motion.button type="button" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={onAnalyze} className="whitespace-nowrap rounded-xl bg-slate-900 px-5 py-3 font-medium text-white shadow-xl transition-colors hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-400/50 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200">Analyze my resume</motion.button>
       </div>
       <div className="grid grid-cols-12 gap-4">
