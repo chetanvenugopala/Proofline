@@ -55,6 +55,10 @@ Resume Lens supports a practical review loop:
 - Empty-input and unsupported-file validation
 - Browser-session processing with no application server
 - Responsive Vercel-ready React interface
+- GitHub public-profile analysis with browser caching and rate-limit handling
+- Transparent pasted-job skill matching
+- Local version comparison, progress dashboard, export, and deletion
+- Optional Gemini server endpoint and user-key mode
 
 ## UI preview
 
@@ -145,6 +149,8 @@ flowchart LR
 ```
 
 Uploaded files, extracted text, review results, and generated prompts stay in the browser session. There are no server uploads, accounts, databases, or analytics in this project. Data leaves the browser only if the user manually copies the prompt into another AI editor.
+
+The optional Gemini endpoint requires a Vercel environment variable named `GEMINI_API_KEY`. Google login and Firestore sync require [docs/AUTH.md](docs/AUTH.md); they are intentionally unavailable until configured. PDFs are never synced or uploaded to Firebase Storage.
 
 ## How to use it
 

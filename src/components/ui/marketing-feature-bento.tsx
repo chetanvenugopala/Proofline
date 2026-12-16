@@ -4,6 +4,7 @@ import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { BouncyCardsFeatures } from "@/components/ui/bounce-card-features";
 import { CvStudio } from "@/components/ui/cv-studio";
 import { askGemini, compareResumeVersions, fetchGithubProfile, matchJobDescription, type GithubResult, type JobMatch } from "@/lib/tools";
+import { deleteLocalData, exportLocalData } from "@/lib/local-data";
 
 GlobalWorkerOptions.workerSrc = pdfWorker;
 
@@ -36,7 +37,7 @@ function ProgressTool({ onBack }: { onBack: () => void }) {
 
 function SettingsTool({ onBack }: { onBack: () => void }) {
   const [key, setKey] = useState(() => localStorage.getItem("proofline-gemini-key") || ""); const [saved, setSaved] = useState(false);
-  return <ToolShell title="Settings" description="Your optional Gemini key is stored only in this browser. The server-side option uses GEMINI_API_KEY and never sends it to the client." onBack={onBack}><section className="max-w-xl rounded-3xl border border-white/10 bg-[#171717] p-6"><label className="text-sm font-medium" htmlFor="gemini-key">Your Gemini API key (optional)</label><input id="gemini-key" type="password" value={key} onChange={(e) => setKey(e.target.value)} className="mt-3 w-full rounded-xl border border-white/10 bg-[#121212] px-4 py-3 outline-none focus:border-orange-500" /><button type="button" onClick={() => { localStorage.setItem("proofline-gemini-key", key); setSaved(true); }} className="mt-4 rounded-xl bg-orange-600 px-5 py-3 font-medium">Save locally</button>{saved && <p className="mt-3 text-sm text-emerald-300">Saved in this browser.</p>}</section></ToolShell>;
+  return <ToolShell title="Settings" description="Your optional Gemini key is stored only in this browser. The server-side option uses GEMINI_API_KEY and never sends it to the client." onBack={onBack}><section className="max-w-xl rounded-3xl border border-white/10 bg-[#171717] p-6"><label className="text-sm font-medium" htmlFor="gemini-key">Your Gemini API key (optional)</label><input id="gemini-key" type="password" value={key} onChange={(e) => setKey(e.target.value)} className="mt-3 w-full rounded-xl border border-white/10 bg-[#121212] px-4 py-3 outline-none focus:border-orange-500" /><div className="flex flex-wrap gap-3"><button type="button" onClick={() => { localStorage.setItem("proofline-gemini-key", key); setSaved(true); }} className="mt-4 rounded-xl bg-orange-600 px-5 py-3 font-medium">Save locally</button><button type="button" onClick={exportLocalData} className="mt-4 rounded-xl border border-white/20 px-5 py-3">Export local data</button><button type="button" onClick={() => { if (window.confirm("Delete saved Proofline data from this browser?")) { deleteLocalData(); setKey(""); setSaved(false); } }} className="mt-4 rounded-xl border border-red-400/50 px-5 py-3 text-red-300">Delete local data</button></div>{saved && <p className="mt-3 text-sm text-emerald-300">Saved in this browser.</p>}</section></ToolShell>;
 }
 
 type Review = { score: number; strengths: string[]; gaps: string[]; next: string[]; prompt: string; stats: { words: number; sections: number; links: number } };
