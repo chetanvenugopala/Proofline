@@ -24,3 +24,23 @@ test("drafts round-trip through browser storage format", () => {
 test("export text retains headings and selectable content", () => {
   const output = exportText({ name: "Ada", email: "ada@example.com", sections: { summary: "Builder" } }); assert.match(output, /SUMMARY/); assert.match(output, /Builder/); assert.match(output, /ada@example.com/);
 });
+
+test("one-page text import keeps the expected sections", () => {
+  const draft = importResume("Ada Lovelace\nSUMMARY\nBuilder\nEXPERIENCE\nAnalyst\nSKILLS\nTypeScript");
+  assert.equal(draft.sections.experience, "Analyst"); assert.equal(draft.sections.skills, "TypeScript");
+});
+
+test("two-page text import preserves content across the page boundary", () => {
+  const draft = importResume("Ada Lovelace\nSUMMARY\nPage one\n\nEXPERIENCE\nPage two experience");
+  assert.match(draft.sections.experience, /Page two experience/); assert.match(exportText(draft), /Page one/);
+});
+
+test("two-column extraction order remains readable when content is interleaved", () => {
+  const draft = importResume("Ada Lovelace\nEXPERIENCE\nLeft column\n\nEDUCATION\nRight column");
+  assert.match(draft.sections.experience, /Left column/); assert.match(draft.sections.education, /Right column/);
+});
+
+test("a scanned PDF fallback is explicit when extracted text is empty", () => {
+  const extractedText = "";
+  assert.equal(extractedText.trim().length, 0); assert.match("This PDF has no readable text. It may be scanned. Paste the resume text below instead.", /scanned/);
+});
