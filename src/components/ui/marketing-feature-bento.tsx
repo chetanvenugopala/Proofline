@@ -1,12 +1,28 @@
-import { ChangeEvent, DragEvent, useMemo, useState } from "react";
+import { ChangeEvent, DragEvent, useMemo, useState, type ReactNode } from "react";
 import { GlobalWorkerOptions, getDocument } from "pdfjs-dist";
 import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { BouncyCardsFeatures } from "@/components/ui/bounce-card-features";
 import { CvStudio } from "@/components/ui/cv-studio";
+import { fetchGithubProfile, matchJobDescription, type GithubResult, type JobMatch } from "@/lib/tools";
 
 GlobalWorkerOptions.workerSrc = pdfWorker;
 
 export const MARKETING_BENTO_SAMPLE = {};
+
+function ToolShell({ title, description, onBack, children }: { title: string; description: string; onBack: () => void; children: ReactNode }) {
+  return <main className="min-h-screen bg-[#101010] px-5 py-8 text-[#f1f1f1] md:px-10"><div className="mx-auto max-w-6xl"><header className="flex items-center justify-between border-b border-white/10 pb-4"><button type="button" onClick={onBack} className="font-semibold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-400/50">Proofline</button><span className="text-xs text-white/50">Private browser tool</span></header><section className="py-10"><h1 className="text-4xl font-medium tracking-tight md:text-5xl">{title}</h1><p className="mt-3 max-w-2xl text-white/60">{description}</p></section>{children}</div></main>;
+}
+
+function GithubAnalyzer({ onBack }: { onBack: () => void }) {
+  const [username, setUsername] = useState(""); const [result, setResult] = useState<GithubResult | null>(null); const [error, setError] = useState(""); const [busy, setBusy] = useState(false);
+  const run = async () => { setBusy(true); setError(""); try { setResult(await fetchGithubProfile(username)); } catch (e) { setError(e instanceof Error ? e.message : "Could not read that profile."); } finally { setBusy(false); } };
+  return <ToolShell title="GitHub Analyzer" description="Review public profile and repository signals. Results are cached in this browser for 15 minutes and never require a token." onBack={onBack}><section className="rounded-3xl border border-white/10 bg-[#171717] p-6"><div className="flex gap-3"><input value={username} onChange={(e) => setUsername(e.target.value)} placeholder="github.com/username" aria-label="GitHub username" className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#121212] px-4 py-3 outline-none focus:border-orange-500" /><button type="button" onClick={() => void run()} disabled={busy || !username.trim()} className="rounded-xl bg-orange-600 px-5 py-3 font-medium disabled:opacity-50">{busy ? "Reading…" : "Analyze"}</button></div>{error && <p role="alert" className="mt-4 text-sm text-red-300">{error}</p>}{result && <div className="mt-7 space-y-6"><div className="flex items-center gap-4"><img src={result.avatarUrl} alt="" className="h-14 w-14 rounded-full" /><div><h2 className="text-xl font-semibold">{result.name}</h2><p className="text-sm text-white/50">@{result.username} · {result.publicRepos} public repositories · {result.followers} followers</p></div></div>{result.bio && <p className="text-white/70">{result.bio}</p>}<div><h2 className="mb-3 font-semibold">Top repositories</h2><div className="grid gap-3 md:grid-cols-2">{result.topRepositories.map((repo) => <a key={repo.url} href={repo.url} target="_blank" rel="noreferrer" className="rounded-xl border border-white/10 p-4 transition-colors hover:border-orange-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"><p className="font-medium">{repo.name}</p><p className="mt-1 text-sm text-white/55">{repo.description}</p><p className="mt-3 text-xs text-orange-400">{repo.language} · ★ {repo.stars}</p></a>)}</div></div></div>}</section></ToolShell>;
+}
+
+function JobMatchTool({ resumeText, onBack }: { resumeText: string; onBack: () => void }) {
+  const [job, setJob] = useState(""); const [result, setResult] = useState<JobMatch | null>(null);
+  return <ToolShell title="Job Match" description="Paste a job description to see which skills are present in your saved resume text. The score is a simple matched-skills ratio, not a hiring prediction." onBack={onBack}><section className="rounded-3xl border border-white/10 bg-[#171717] p-6"><textarea value={job} onChange={(e) => setJob(e.target.value)} placeholder="Paste the job description here…" aria-label="Job description" className="min-h-64 w-full rounded-xl border border-white/10 bg-[#121212] p-4 leading-6 outline-none focus:border-orange-500" /><button type="button" disabled={!job.trim() || !resumeText.trim()} onClick={() => setResult(matchJobDescription(resumeText, job))} className="mt-4 rounded-xl bg-orange-600 px-5 py-3 font-medium disabled:opacity-50">Match my resume</button>{!resumeText && <p className="mt-3 text-sm text-orange-300">Analyze a resume first so the matcher has real resume text to compare.</p>}{result && <div className="mt-7 space-y-5"><div className="flex items-baseline gap-3"><span className="text-5xl font-semibold text-orange-400">{result.score}%</span><span className="text-white/60">of detected skills matched</span></div><p className="text-sm text-white/50">Detected: {result.detected.join(", ") || "No supported skills detected"}</p><div className="grid gap-4 md:grid-cols-2"><div><h2 className="font-semibold text-emerald-300">Matched skills</h2><p className="mt-2 text-sm text-white/70">{result.matched.join(", ") || "None detected"}</p></div><div><h2 className="font-semibold text-orange-300">Missing skills</h2><p className="mt-2 text-sm text-white/70">{result.missing.join(", ") || "None detected"}</p></div></div></div>}</section></ToolShell>;
+}
 
 type Review = { score: number; strengths: string[]; gaps: string[]; next: string[]; prompt: string; stats: { words: number; sections: number; links: number } };
 const checks = [
@@ -102,7 +118,11 @@ export function ResumeAnalyzer({ onBack }: { onBack?: () => void }) {
 export default function MarketingFeatureBento() {
   const [showAnalyzer, setShowAnalyzer] = useState(false);
   const [showStudio, setShowStudio] = useState(false);
+  const [showGithub, setShowGithub] = useState(false);
+  const [showJobMatch, setShowJobMatch] = useState(false);
   const [studioText, setStudioText] = useState(() => localStorage.getItem("resume-lens-analyzer-text") || "");
   if (showStudio) return <CvStudio initialText={studioText} onBack={() => setShowStudio(false)} />;
-  return showAnalyzer ? <ResumeAnalyzer onBack={() => setShowAnalyzer(false)} /> : <><BouncyCardsFeatures onAnalyze={() => setShowAnalyzer(true)} onStudio={() => { setStudioText(localStorage.getItem("resume-lens-analyzer-text") || ""); setShowStudio(true); }} /><p className="mx-auto max-w-7xl px-4 pb-8 text-center text-xs text-slate-500">Your text stays in this browser session. More tools are on the way.</p></>;
+  if (showGithub) return <GithubAnalyzer onBack={() => setShowGithub(false)} />;
+  if (showJobMatch) return <JobMatchTool resumeText={localStorage.getItem("resume-lens-analyzer-text") || ""} onBack={() => setShowJobMatch(false)} />;
+  return showAnalyzer ? <ResumeAnalyzer onBack={() => setShowAnalyzer(false)} /> : <><BouncyCardsFeatures onAnalyze={() => setShowAnalyzer(true)} onStudio={() => { setStudioText(localStorage.getItem("resume-lens-analyzer-text") || ""); setShowStudio(true); }} onGithub={() => setShowGithub(true)} onJobMatch={() => setShowJobMatch(true)} /><p className="mx-auto max-w-7xl px-4 pb-8 text-center text-xs text-slate-500">Your text stays in this browser session. More tools are on the way.</p></>;
 }
