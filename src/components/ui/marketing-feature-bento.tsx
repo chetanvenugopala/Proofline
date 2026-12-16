@@ -1,6 +1,7 @@
 import { ChangeEvent, DragEvent, useMemo, useState } from "react";
 import { GlobalWorkerOptions, getDocument } from "pdfjs-dist";
 import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
+import { BouncyCardsFeatures } from "@/components/ui/bounce-card-features";
 
 GlobalWorkerOptions.workerSrc = pdfWorker;
 
@@ -12,7 +13,7 @@ const checks = [
   { label: "Projects or experience", terms: ["experience", "projects", "project", "work", "employment", "freelance"] },
   { label: "Evidence and outcomes", terms: ["built", "improved", "increased", "reduced", "%", "users", "impact"] },
   { label: "Skills", terms: ["skills", "languages", "technologies", "javascript", "python", "react", "typescript", "java"] },
-  { label: "Contact details", terms: ["email", "linkedin", "github", "contact", "@"] },
+  { label: "Contact details", terms: ["email", "linkedin", "github", "contact"] },
   { label: "Education", terms: ["education", "university", "college", "degree"] },
 ];
 
@@ -32,9 +33,12 @@ function analyze(raw: string, targetRole: string): Review {
   const text = cleanResumeText(raw);
   const lower = text.toLowerCase().replace(/[^a-z0-9+#.%@]+/g, " ");
   const words = text ? text.split(/\s+/).length : 0;
-  const sections = checks.filter((c) => c.terms.some((term) => lower.includes(term))).length;
-  const strengths = checks.filter((c) => c.terms.some((term) => lower.includes(term))).map((c) => c.label);
-  const gaps = checks.filter((c) => !c.terms.some((term) => lower.includes(term))).map((c) => c.label);
+  const hasWholeWord = (term: string) => new RegExp(`\\b${term.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&")}\\b`, "i").test(lower);
+  const contactSignals = /(?:[\\w.+-]+@[\\w-]+\\.[a-z]{2,}|\\b(?:linkedin|github)\\b|\\bemail\\b|\\bcontact\\b)/i.test(text);
+  const hasTerm = (term: string) => term === "@" ? contactSignals : hasWholeWord(term);
+  const sections = checks.filter((c) => c.terms.some(hasTerm)).length;
+  const strengths = checks.filter((c) => c.terms.some(hasTerm)).map((c) => c.label);
+  const gaps = checks.filter((c) => !c.terms.some(hasTerm)).map((c) => c.label);
   const next: string[] = [];
   if (!/[0-9%]/.test(text)) next.push("Add measurable outcomes: scale, time saved, users, revenue, or percentage change.");
   if (words < 180) next.push("Add enough context to show your role, decisions, and results; this looks very brief.");
@@ -74,7 +78,7 @@ async function readFile(file: File) {
   throw new Error("This version reads PDF, TXT, Markdown, and HTML files. Paste DOCX text below for now.");
 }
 
-export default function MarketingFeatureBento() {
+export function ResumeAnalyzer({ onBack }: { onBack?: () => void }) {
   const [text, setText] = useState("");
   const [targetRole, setTargetRole] = useState("");
   const [fileName, setFileName] = useState("");
@@ -86,10 +90,15 @@ export default function MarketingFeatureBento() {
   const onDrop = (event: DragEvent<HTMLLabelElement>) => { event.preventDefault(); void upload(event.dataTransfer.files[0]); };
   const report = useMemo(() => review, [review]);
   return <main className="min-h-screen bg-[#101010] px-5 py-8 text-[#f1f1f1] md:px-10"><div className="mx-auto max-w-6xl">
-    <header className="flex items-center justify-between"><div className="flex items-center gap-3 font-semibold"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#ec5c13]">R</span>Resume Lens</div><span className="rounded-full border border-white/10 px-3 py-1 text-xs text-white/50">Private browser review</span></header>
+    <header className="flex items-center justify-between"><button type="button" onClick={onBack} className="flex items-center gap-3 font-semibold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-400/50"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#ec5c13]">R</span>Resume Lens</button><span className="rounded-full border border-white/10 px-3 py-1 text-xs text-white/50">Private browser review</span></header>
     <section className="py-16 md:max-w-4xl"><p className="mb-4 text-xs uppercase tracking-[.22em] text-[#ec5c13]">Portfolio · CV · Resume</p><h1 className="text-5xl font-medium leading-[1.02] tracking-[-.05em] md:text-7xl">Know what your <span className="text-white/40">work says.</span></h1><p className="mt-6 max-w-2xl text-lg leading-8 text-white/55">Upload a document or paste your text. Resume Lens checks clarity, evidence, structure, skills, and contact signals—then gives you a practical list of what is strong and what to fix.</p></section>
     <section className="grid gap-5 lg:grid-cols-[.9fr_1.1fr]"><div className="rounded-3xl border border-white/10 bg-[#171717] p-6"><h2 className="text-xl">1. Add your work</h2><label onDragOver={(e) => e.preventDefault()} onDrop={onDrop} className="mt-5 flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-white/20 bg-[#121212] px-6 text-center hover:border-[#ec5c13]"><span className="text-3xl text-[#ec5c13]">↑</span><span className="mt-3 text-sm text-white/70">Drop a PDF, TXT, Markdown, or HTML file</span><span className="mt-1 text-xs text-white/35">or click to browse</span><input type="file" accept=".pdf,.txt,.md,.markdown,.html,.htm,text/plain,application/pdf" className="hidden" onChange={(e: ChangeEvent<HTMLInputElement>) => void upload(e.target.files?.[0])} /></label>{fileName && <p className="mt-3 text-xs text-[#ec5c13]">Loaded: {fileName}</p>}<textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="Or paste your portfolio, CV, or resume text here..." className="mt-5 h-48 w-full resize-none rounded-2xl border border-white/10 bg-[#121212] p-4 text-sm leading-6 text-white outline-none placeholder:text-white/25 focus:border-[#ec5c13]" />{error && <p className="mt-3 text-sm text-red-300">{error}</p>}<button disabled={busy} onClick={() => run()} className="mt-4 w-full rounded-xl bg-[#ec5c13] px-5 py-3 text-sm font-medium hover:bg-[#f07832] disabled:opacity-50">{busy ? "Reading file…" : "Review my work"}</button></div>
     <div className="rounded-3xl border border-white/10 bg-[#171717] p-6"><div className="flex items-center justify-between"><div><p className="text-xs uppercase tracking-[.2em] text-[#ec5c13]">2. Get feedback</p><h2 className="mt-2 text-2xl">Your review</h2></div>{report && <div className="grid h-16 w-16 place-items-center rounded-full border-4 border-[#ec5c13] text-xl">{report.score}</div>}</div>{!report ? <div className="mt-20 text-center text-white/35"><div className="text-5xl">◌</div><p className="mt-4">Your strengths and gaps will appear here.</p></div> : <div className="mt-8 space-y-7"><div className="grid grid-cols-3 gap-3">{[[report.stats.words,"words"],[report.stats.sections,"signals"],[report.stats.links,"links"]].map(([value,label]) => <div key={label} className="rounded-2xl bg-[#121212] p-4"><p className="text-2xl">{value}</p><p className="mt-1 text-xs text-white/40">{label}</p></div>)}</div><div><h3 className="text-sm font-medium text-emerald-300">What is working</h3><ul className="mt-3 space-y-2 text-sm text-white/65">{(report.strengths.length ? report.strengths : ["No strong signals detected yet"]).map((item) => <li key={item}>✓ {item}</li>)}</ul></div><div><h3 className="text-sm font-medium text-amber-300">What needs attention</h3><ul className="mt-3 space-y-2 text-sm text-white/65">{(report.gaps.length ? report.gaps : ["The core sections are present"]).map((item) => <li key={item}>△ {item}</li>)}</ul></div><div><h3 className="text-sm font-medium text-[#ec5c13]">Next improvements</h3><ul className="mt-3 space-y-2 text-sm leading-6 text-white/65">{report.next.map((item) => <li key={item}>→ {item}</li>)}</ul></div><div className="rounded-2xl border border-[#ec5c13]/30 bg-[#ec5c13]/8 p-5"><h3 className="text-sm font-medium text-[#ec5c13]">Prompt for an AI editor</h3><p className="mt-2 text-xs leading-5 text-white/45">Copy this into ChatGPT or Claude to improve the document without inventing achievements.</p><textarea readOnly value={report.prompt} className="mt-4 h-36 w-full resize-none rounded-xl border border-white/10 bg-[#121212] p-3 text-xs leading-5 text-white/60" /><button onClick={() => void navigator.clipboard?.writeText(report.prompt)} className="mt-3 rounded-lg border border-[#ec5c13]/50 px-3 py-2 text-xs text-[#ec5c13]">Copy prompt</button></div></div>}</div></section>
     <footer className="mt-16 border-t border-white/10 py-6 text-xs text-white/35">Resume Lens is a local heuristic review, not an ATS guarantee or hiring decision. Your uploaded text stays in this browser session.</footer>
   </div></main>;
+}
+
+export default function MarketingFeatureBento() {
+  const [showAnalyzer, setShowAnalyzer] = useState(false);
+  return showAnalyzer ? <ResumeAnalyzer onBack={() => setShowAnalyzer(false)} /> : <><BouncyCardsFeatures onAnalyze={() => setShowAnalyzer(true)} /><p className="mx-auto max-w-7xl px-4 pb-8 text-center text-xs text-slate-500">Your text stays in this browser session. More tools are on the way.</p></>;
 }
