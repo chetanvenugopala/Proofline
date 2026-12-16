@@ -34,7 +34,7 @@ function CardTitle({ children }: CardTitleProps) {
   return <h3 className="relative z-10 text-center text-2xl font-semibold tracking-tight md:text-3xl">{children}</h3>;
 }
 
-export function BouncyCardsFeatures({ onAnalyze }: { onAnalyze: () => void }) {
+export function BouncyCardsFeatures({ onAnalyze, onStudio }: { onAnalyze: () => void; onStudio: () => void }) {
   return (
     <section className="mx-auto max-w-7xl px-4 py-10 text-slate-900 dark:text-slate-100 md:py-16">
       <div className="mb-8 flex flex-col items-start justify-between gap-5 md:flex-row md:items-end md:px-8">
@@ -42,7 +42,7 @@ export function BouncyCardsFeatures({ onAnalyze }: { onAnalyze: () => void }) {
         <motion.button type="button" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={onAnalyze} className="whitespace-nowrap rounded-xl bg-slate-900 px-5 py-3 font-medium text-white shadow-xl transition-colors hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-400/50 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200">Analyze my resume</motion.button>
       </div>
       <div className="grid grid-cols-12 gap-4">
-        {features.map((feature, index) => <BounceCard key={feature.title} live={feature.live} onClick={feature.live ? onAnalyze : undefined} className={`${index === 0 || index === 3 ? "col-span-12 md:col-span-4" : "col-span-12 md:col-span-8"}`}><CardTitle>{feature.title}</CardTitle><div className={`absolute bottom-0 left-4 right-4 top-28 rounded-t-2xl bg-gradient-to-br ${feature.tone} p-4 transition-transform duration-300 ${feature.live ? "translate-y-8 group-hover:translate-y-3 group-hover:rotate-[2deg]" : "translate-y-8"}`}><span className="block text-center text-sm font-semibold text-white/90">{feature.label}</span>{feature.live && <span className="mt-2 block text-center text-xs text-white/70">Click to open analyzer</span>}</div></BounceCard>)}
+        {features.map((feature, index) => <BounceCard key={feature.title} live={feature.live || feature.title === "CV Studio"} onClick={feature.live ? onAnalyze : feature.title === "CV Studio" ? onStudio : undefined} className={`${index === 0 || index === 3 ? "col-span-12 md:col-span-4" : "col-span-12 md:col-span-8"}`}><CardTitle>{feature.title}</CardTitle><div className={`absolute bottom-0 left-4 right-4 top-28 rounded-t-2xl bg-gradient-to-br ${feature.tone} p-4 transition-transform duration-300 ${(feature.live || feature.title === "CV Studio") ? "translate-y-8 group-hover:translate-y-3 group-hover:rotate-[2deg]" : "translate-y-8"}`}><span className="block text-center text-sm font-semibold text-white/90">{feature.label === "Coming soon" && feature.title === "CV Studio" ? "Open studio" : feature.label}</span>{feature.live && <span className="mt-2 block text-center text-xs text-white/70">Click to open analyzer</span>}</div></BounceCard>)}
       </div>
     </section>
   );
