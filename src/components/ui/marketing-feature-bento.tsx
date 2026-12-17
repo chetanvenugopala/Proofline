@@ -4,14 +4,14 @@ import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { BouncyCardsFeatures } from "@/components/ui/bounce-card-features";
 const CvStudio = lazy(() => import("@/components/ui/cv-studio").then((module) => ({ default: module.CvStudio })));
 import { askGemini, compareResumeVersions, fetchGithubProfile, matchJobDescription, type GithubResult, type JobMatch } from "@/lib/tools";
-import { deleteLocalData, exportLocalData } from "@/lib/local-data";
+import { deleteLocalData, exportLocalData, getInitialDarkMode } from "@/lib/local-data";
 
 GlobalWorkerOptions.workerSrc = pdfWorker;
 
 export const MARKETING_BENTO_SAMPLE = {};
 
 function ToolShell({ title, description, onBack, children }: { title: string; description: string; onBack: () => void; children: ReactNode }) {
-  const [dark, setDark] = useState(() => localStorage.getItem("proofline-theme") !== "light"); useEffect(() => { document.documentElement.classList.toggle("dark", dark); localStorage.setItem("proofline-theme", dark ? "dark" : "light"); }, [dark]);
+  const [dark, setDark] = useState(getInitialDarkMode); useEffect(() => { document.documentElement.classList.toggle("dark", dark); localStorage.setItem("proofline-theme", dark ? "dark" : "light"); }, [dark]);
   return <main className={`${dark ? "bg-[#101010] text-[#f1f1f1]" : "bg-[#fafafa] text-[#171717]"} min-h-screen px-5 py-8 md:px-10`}><div className="mx-auto max-w-6xl"><header className={`flex items-center justify-between border-b pb-4 ${dark ? "border-white/10" : "border-black/10"}`}><button type="button" onClick={onBack} className="font-semibold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-400/50">Proofline</button><button type="button" onClick={() => setDark((value) => !value)} className="rounded-lg border border-orange-500 px-3 py-2 text-xs text-orange-500">{dark ? "Light mode" : "Dark mode"}</button></header><section className="py-10"><h1 className="text-4xl font-medium tracking-tight md:text-5xl">{title}</h1><p className={`${dark ? "text-white/60" : "text-black/60"} mt-3 max-w-2xl`}>{description}</p></section>{children}</div></main>;
 }
 
