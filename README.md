@@ -59,6 +59,9 @@ Resume Lens supports a practical review loop:
 - Transparent pasted-job skill matching
 - Local version comparison, progress dashboard, export, and deletion
 - Optional Gemini server endpoint and user-key mode
+- Direct routes with browser Back/Forward support: `/`, `/analyzer`, `/cv-studio`, `/github`, `/job-match`, `/compare`, `/dashboard`, and `/settings`
+- Version comparison with two independent upload or paste inputs
+- GitHub public-data experience estimate with reasons and next steps
 
 ## UI preview
 
@@ -154,11 +157,25 @@ The optional Gemini endpoint requires a Vercel environment variable named `GEMIN
 
 ## How to use it
 
-1. Open the app.
-2. Drop a PDF or paste the resume text into the input area.
-3. Select **Review my work**.
-4. Read **What is working**, **What needs attention**, and **Next improvements**.
-5. Copy the AI editor prompt only after checking that the source document is correct.
+1. Open the app or navigate directly to one of the routes below.
+2. Use **Resume Analyzer** to drop a PDF or paste resume text, then select **Review my work**.
+3. Use **CV Studio** to load and edit a PDF locally.
+4. Use **GitHub Analyzer** for a public profile estimate, or **Job Match** for a resume and target job.
+5. Use **Version Comparison** to upload or paste old and new resume versions.
+6. Review the **Dashboard** and manage local preferences in **Settings**.
+
+### Routes
+
+| Route | Purpose |
+|---|---|
+| `/` | Proofline home and tool cards |
+| `/analyzer` | Resume review and optional Gemini improvement |
+| `/cv-studio` | Browser-local PDF editor |
+| `/github` | Public GitHub profile and repository analysis |
+| `/job-match` | Resume-to-job skill matching |
+| `/compare` | Compare two resume versions and scores |
+| `/dashboard` | Saved local resume progress |
+| `/settings` | Theme, local export, deletion, and optional Gemini key |
 
 ## Reliability and limits
 
