@@ -24,11 +24,84 @@
 | [Progress Dashboard](https://tryproofline.vercel.app/dashboard) | Summarises reviews saved in this browser |
 | [Settings](https://tryproofline.vercel.app/settings) | Manages your own Gemini key, data export and deletion |
 
+## Workflow
+
+### App map
+
+| Screen | Route |
+|---|---|
+| Home | `/` |
+| Resume Analyzer | `/analyzer` |
+| CV Studio | `/cv-studio` |
+| GitHub Analyzer | `/github` |
+| Job Match | `/job-match` |
+| Version Comparison | `/compare` |
+| Progress Dashboard | `/dashboard` |
+| Settings | `/settings` |
+
+### Resume flow
+
+```mermaid
+flowchart TD
+    U["Upload or paste resume"] --> R["Read in the browser"]
+    R --> Q["Rule-based review and score"]
+    Q --> L[("Browser storage<br/>text and versions")]
+    L --> J["Job Match<br/>+ job description"]
+    L --> D["Progress Dashboard"]
+```
+
+### CV Studio
+
+```mermaid
+flowchart LR
+    A["Upload PDF"] --> B["Preview pages"] --> C["Add text boxes"] --> D["Export a copy"]
+```
+
+CV Studio currently adds text boxes over the original PDF. It does not replace existing PDF text.
+
+### Version comparison
+
+```mermaid
+flowchart LR
+    O["Old resume"] --> C["Compare words"] --> N["New resume"] --> R["Added and removed"]
+```
+
+### AI request
+
+```mermaid
+flowchart TD
+    B["AI button after a review"] --> K{"Own key saved?"}
+    K -->|Yes| G["Google Gemini"]
+    K -->|No| F["Vercel function<br/>shared key and rate limit"]
+    F --> G
+    G --> T["Show suggestions"]
+```
+
+### GitHub Analyzer
+
+```mermaid
+flowchart LR
+    U["Username"] --> C{"Cached in last<br/>15 minutes?"}
+    C -->|Yes| R["Profile, repositories, level"]
+    C -->|No| A["GitHub public API"] --> R
+```
+
 ## Privacy
 
 - No account is needed. Resume text, versions and settings are stored in your browser.
 - GitHub Analyzer sends the username to GitHub.
 - If you use the AI button, your review prompt, which can include resume text, is sent to Google Gemini, directly with your own key or through this app's server.
+
+```mermaid
+flowchart TD
+    H["Home /"] --> A["Resume Analyzer<br/>/analyzer"]
+    H --> C["CV Studio<br/>/cv-studio"]
+    H --> G["GitHub Analyzer<br/>/github"]
+    H --> J["Job Match<br/>/job-match"]
+    H --> V["Version Comparison<br/>/compare"]
+    H --> D["Progress Dashboard<br/>/dashboard"]
+    H --> S["Settings<br/>/settings"]
+```
 
 ## Limits
 
