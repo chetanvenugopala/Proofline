@@ -2,10 +2,20 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{userId}/resumes/{resumeId} {
-      allow read, write, delete: if request.auth != null && request.auth.uid == userId;
+      allow read, delete: if request.auth != null && request.auth.uid == userId;
+      allow create, update: if request.auth != null && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['name', 'text', 'updatedAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 200
+        && request.resource.data.text is string && request.resource.data.text.size() <= 100000
+        && request.resource.data.updatedAt is timestamp;
     }
     match /users/{userId}/reviews/{reviewId} {
-      allow read, write, delete: if request.auth != null && request.auth.uid == userId;
+      allow read, delete: if request.auth != null && request.auth.uid == userId;
+      allow create, update: if request.auth != null && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['score', 'summary', 'updatedAt'])
+        && request.resource.data.score is number && request.resource.data.score >= 0 && request.resource.data.score <= 100
+        && request.resource.data.summary is string && request.resource.data.summary.size() <= 10000
+        && request.resource.data.updatedAt is timestamp;
     }
   }
 }
