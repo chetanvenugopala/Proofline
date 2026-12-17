@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { useEffect, useState, type PropsWithChildren } from "react";
+import { getInitialDarkMode } from "@/lib/local-data";
 
 type BounceCardProps = PropsWithChildren<{ className?: string; live?: boolean; onClick?: () => void }>;
 type CardTitleProps = PropsWithChildren;
@@ -35,7 +36,7 @@ function CardTitle({ children }: CardTitleProps) {
 }
 
 export function BouncyCardsFeatures({ onAnalyze, onStudio, onGithub, onJobMatch, onVersion, onProgress }: { onAnalyze: () => void; onStudio: () => void; onGithub: () => void; onJobMatch: () => void; onVersion: () => void; onProgress: () => void }) {
-  const [dark, setDark] = useState(() => localStorage.getItem("proofline-theme") === "dark");
+  const [dark, setDark] = useState(getInitialDarkMode);
   useEffect(() => { document.documentElement.classList.toggle("dark", dark); localStorage.setItem("proofline-theme", dark ? "dark" : "light"); }, [dark]);
   return (
     <section className="mx-auto min-h-screen max-w-7xl px-4 py-10 text-slate-900 dark:text-slate-100 md:py-16">

@@ -1,3 +1,4 @@
 const LOCAL_KEYS = ["resume-lens-analyzer-text", "proofline-review-count", "proofline-resume-versions"];
+export function getInitialDarkMode() { const saved = localStorage.getItem("proofline-theme"); return saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches; }
 export function exportLocalData() { const data = Object.fromEntries(LOCAL_KEYS.map((key) => [key, localStorage.getItem(key)])); const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), data }, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = "proofline-data.json"; link.click(); URL.revokeObjectURL(url); }
 export function deleteLocalData() { LOCAL_KEYS.forEach((key) => localStorage.removeItem(key)); }
