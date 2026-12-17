@@ -1,8 +1,8 @@
-import { ChangeEvent, DragEvent, useMemo, useState, type ReactNode } from "react";
+import { ChangeEvent, DragEvent, lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { GlobalWorkerOptions, getDocument } from "pdfjs-dist";
 import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { BouncyCardsFeatures } from "@/components/ui/bounce-card-features";
-import { CvStudio } from "@/components/ui/cv-studio";
+const CvStudio = lazy(() => import("@/components/ui/cv-studio").then((module) => ({ default: module.CvStudio })));
 import { askGemini, compareResumeVersions, fetchGithubProfile, matchJobDescription, type GithubResult, type JobMatch } from "@/lib/tools";
 import { deleteLocalData, exportLocalData } from "@/lib/local-data";
 
@@ -11,7 +11,8 @@ GlobalWorkerOptions.workerSrc = pdfWorker;
 export const MARKETING_BENTO_SAMPLE = {};
 
 function ToolShell({ title, description, onBack, children }: { title: string; description: string; onBack: () => void; children: ReactNode }) {
-  return <main className="min-h-screen bg-[#101010] px-5 py-8 text-[#f1f1f1] md:px-10"><div className="mx-auto max-w-6xl"><header className="flex items-center justify-between border-b border-white/10 pb-4"><button type="button" onClick={onBack} className="font-semibold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-400/50">Proofline</button><span className="text-xs text-white/50">Private browser tool</span></header><section className="py-10"><h1 className="text-4xl font-medium tracking-tight md:text-5xl">{title}</h1><p className="mt-3 max-w-2xl text-white/60">{description}</p></section>{children}</div></main>;
+  const [dark, setDark] = useState(() => localStorage.getItem("proofline-theme") !== "light"); useEffect(() => { document.documentElement.classList.toggle("dark", dark); localStorage.setItem("proofline-theme", dark ? "dark" : "light"); }, [dark]);
+  return <main className={`${dark ? "bg-[#101010] text-[#f1f1f1]" : "bg-[#fafafa] text-[#171717]"} min-h-screen px-5 py-8 md:px-10`}><div className="mx-auto max-w-6xl"><header className={`flex items-center justify-between border-b pb-4 ${dark ? "border-white/10" : "border-black/10"}`}><button type="button" onClick={onBack} className="font-semibold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-400/50">Proofline</button><button type="button" onClick={() => setDark((value) => !value)} className="rounded-lg border border-orange-500 px-3 py-2 text-xs text-orange-500">{dark ? "Light mode" : "Dark mode"}</button></header><section className="py-10"><h1 className="text-4xl font-medium tracking-tight md:text-5xl">{title}</h1><p className={`${dark ? "text-white/60" : "text-black/60"} mt-3 max-w-2xl`}>{description}</p></section>{children}</div></main>;
 }
 
 function GithubAnalyzer({ onBack }: { onBack: () => void }) {
@@ -140,7 +141,7 @@ export default function MarketingFeatureBento() {
   const [showJobMatch, setShowJobMatch] = useState(false);
   const [showVersion, setShowVersion] = useState(false); const [showProgress, setShowProgress] = useState(false); const [showSettings, setShowSettings] = useState(false);
   const [studioText, setStudioText] = useState(() => localStorage.getItem("resume-lens-analyzer-text") || "");
-  if (showStudio) return <CvStudio initialText={studioText} onBack={() => setShowStudio(false)} />;
+  if (showStudio) return <Suspense fallback={<main className="grid min-h-screen place-items-center">Loading CV Studio…</main>}><CvStudio initialText={studioText} onBack={() => setShowStudio(false)} /></Suspense>;
   if (showGithub) return <GithubAnalyzer onBack={() => setShowGithub(false)} />;
   if (showJobMatch) return <JobMatchTool resumeText={localStorage.getItem("resume-lens-analyzer-text") || ""} onBack={() => setShowJobMatch(false)} />;
   if (showVersion) return <VersionTool onBack={() => setShowVersion(false)} />; if (showProgress) return <ProgressTool onBack={() => setShowProgress(false)} />; if (showSettings) return <SettingsTool onBack={() => setShowSettings(false)} />;

@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import type { PropsWithChildren } from "react";
+import { useEffect, useState, type PropsWithChildren } from "react";
 
 type BounceCardProps = PropsWithChildren<{ className?: string; live?: boolean; onClick?: () => void }>;
 type CardTitleProps = PropsWithChildren;
@@ -35,14 +35,16 @@ function CardTitle({ children }: CardTitleProps) {
 }
 
 export function BouncyCardsFeatures({ onAnalyze, onStudio, onGithub, onJobMatch, onVersion, onProgress }: { onAnalyze: () => void; onStudio: () => void; onGithub: () => void; onJobMatch: () => void; onVersion: () => void; onProgress: () => void }) {
+  const [dark, setDark] = useState(() => localStorage.getItem("proofline-theme") === "dark");
+  useEffect(() => { document.documentElement.classList.toggle("dark", dark); localStorage.setItem("proofline-theme", dark ? "dark" : "light"); }, [dark]);
   return (
-    <section className="mx-auto max-w-7xl px-4 py-10 text-slate-900 dark:text-slate-100 md:py-16">
+    <section className="mx-auto min-h-screen max-w-7xl px-4 py-10 text-slate-900 dark:text-slate-100 md:py-16">
       <div className="mb-8 flex flex-col items-start justify-between gap-5 md:flex-row md:items-end md:px-8">
         <div><p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-orange-500">Proofline · private browser review</p><h1 className="max-w-3xl text-4xl font-bold leading-tight tracking-tight md:text-6xl">Build a better resume <span className="text-slate-400 dark:text-slate-500">with Proofline</span></h1></div>
-        <motion.button type="button" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={onAnalyze} className="whitespace-nowrap rounded-xl bg-slate-900 px-5 py-3 font-medium text-white shadow-xl transition-colors hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-400/50 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200">Analyze my resume</motion.button>
+        <div className="flex items-center gap-3"><button type="button" onClick={() => setDark((value) => !value)} className="rounded-lg border border-orange-500 px-3 py-2 text-xs text-orange-500">{dark ? "Light mode" : "Dark mode"}</button><motion.button type="button" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={onAnalyze} className="whitespace-nowrap rounded-xl bg-slate-900 px-5 py-3 font-medium text-white shadow-xl transition-colors hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-400/50 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200">Analyze my resume</motion.button></div>
       </div>
       <div className="grid grid-cols-12 gap-4">
-        {features.map((feature, index) => { const action = feature.title === "Resume Analyzer" ? onAnalyze : feature.title === "CV Studio" ? onStudio : feature.title === "GitHub Analyzer" ? onGithub : feature.title === "Job Match" ? onJobMatch : feature.title === "Version Comparison" ? onVersion : feature.title === "Progress Dashboard" ? onProgress : undefined; return <BounceCard key={feature.title} live={feature.live} onClick={action} className={`${index === 0 || index === 3 ? "col-span-12 md:col-span-4" : "col-span-12 md:col-span-8"}`}><CardTitle>{feature.title}</CardTitle><div className={`absolute bottom-0 left-4 right-4 top-28 rounded-t-2xl bg-gradient-to-br ${feature.tone} p-4 transition-transform duration-300 ${feature.live ? "translate-y-8 group-hover:translate-y-3 group-hover:rotate-[2deg]" : "translate-y-8"}`}><span className="block text-center text-sm font-semibold text-white/90">{feature.label}</span>{feature.live && <span className="mt-2 block text-center text-xs text-white/70">Click to open</span>}</div></BounceCard>; })}
+        {features.map((feature) => { const action = feature.title === "Resume Analyzer" ? onAnalyze : feature.title === "CV Studio" ? onStudio : feature.title === "GitHub Analyzer" ? onGithub : feature.title === "Job Match" ? onJobMatch : feature.title === "Version Comparison" ? onVersion : feature.title === "Progress Dashboard" ? onProgress : undefined; return <BounceCard key={feature.title} live={feature.live} onClick={action} className="col-span-12 md:col-span-6 xl:col-span-4"><CardTitle>{feature.title}</CardTitle><div className={`absolute bottom-0 left-4 right-4 top-28 rounded-t-2xl bg-gradient-to-br ${feature.tone} p-4 transition-transform duration-300 ${feature.live ? "translate-y-8 group-hover:translate-y-3 group-hover:rotate-[2deg]" : "translate-y-8"}`}><span className="block text-center text-sm font-semibold text-white/90">{feature.label}</span>{feature.live && <span className="mt-2 block text-center text-xs text-white/70">Click to open</span>}</div></BounceCard>; })}
       </div>
     </section>
   );
